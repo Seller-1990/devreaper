@@ -1,4 +1,5 @@
 use crate::domain::DiskUsage;
+use serde::Serialize;
 use std::collections::HashSet;
 #[cfg(unix)]
 use std::ffi::CString;
@@ -15,10 +16,11 @@ use sysinfo::Disks;
 pub(crate) mod apfs;
 
 /// Capacity is a display metric. It carries no device identity or writable path.
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Serialize)]
 pub(crate) struct StorageSummary {
     pub total_bytes: u64,
     pub available_bytes: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub drive_count: Option<usize>,
 }
 
@@ -233,8 +235,7 @@ fn should_skip_mount(mount: &Path, fs_type: &str, is_read_only: bool) -> bool {
         || s == "/Volumes/Preboot"
         || s == "/Volumes/VM"
         || s == "/Volumes/Update"
-        || s.starts_with("/Volumes/.timemachine")
-        || s.starts_with("/Volumes/Time Machine")
+        || is_time_machine_mount(&s)
         || s.starts_with("/Users/")
     {
         return true;
@@ -251,6 +252,14 @@ fn should_skip_mount(mount: &Path, fs_type: &str, is_read_only: bool) -> bool {
     }
 
     false
+}
+
+#[cfg(unix)]
+fn is_time_machine_mount(mount: &str) -> bool {
+    let lower = mount.to_ascii_lowercase();
+    lower.starts_with("/volumes/.timemachine")
+        || lower.starts_with("/volumes/time machine")
+        || lower.starts_with("/volumes/timemachine")
 }
 
 /// 在 macOS 上解析 `/` 对应的友好卷名（如 "Macintosh HD"）
@@ -407,6 +416,10 @@ mod tests {
         assert!(should_skip_mount(Path::new("/Volumes/Recovery"), "apfs", false));
         assert!(should_skip_mount(Path::new("/Users/alice/OrbStack"), "fuse", false));
         assert!(should_skip_mount(Path::new("/Volumes/Installer"), "apfs", true));
+        assert!(should_skip_mount(Path::new("/Volumes/TimeMachine"), "apfs", false));
+        assert!(should_skip_mount(Path::new("/Volumes/TimeMachine-Backup"), "apfs", false));
+        assert!(should_skip_mount(Path::new("/Volumes/Time Machine Backups"), "apfs", false));
+        assert!(!should_skip_mount(Path::new("/Volumes/Timeseries"), "apfs", false));
         assert!(!should_skip_mount(Path::new("/Volumes/WorkSSD"), "apfs", false));
         assert!(!should_skip_mount(Path::new("/mnt/data"), "ext4", false));
     }

@@ -113,7 +113,15 @@ jobs:
         shell: bash
         run: |
           NAME="$ARCHIVE_NAME"
-          cp "target/${{ matrix.target }}/release/devreaper" "dist/${NAME}/"
+          BIN="target/${{ matrix.target }}/release/devreaper"
+          file "$BIN" || true
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            echo "Required GLIBC versions for ${{ matrix.target }}:"
+            (readelf -V "$BIN" 2>/dev/null | grep -oE 'GLIBC_[0-9.]+' | sort -uV || true)
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            codesign -dvv "$BIN" 2>&1 || true
+          fi
+          cp "$BIN" "dist/${NAME}/"
           chmod 755 "dist/${NAME}/devreaper"
           tar -C dist -czf "dist/${NAME}.tar.gz" "${NAME}"
           if command -v sha256sum >/dev/null 2>&1; then
@@ -155,7 +163,7 @@ jobs:
       - name: Consolidate SHA256SUMS
         run: |
           cd release-assets
-          cat *.sha256 | sort -k2 > SHA256SUMS.txt
+          cat *.sha256 | tr -d '\r' | sort -k2 > SHA256SUMS.txt
           ls -lh
       - uses: softprops/action-gh-release@v2
         with:

@@ -95,17 +95,33 @@ impl McpServer {
         };
 
         let status = if warnings.is_empty() { "ok" } else { "warn" };
+        #[cfg(target_os = "macos")]
+        let (storage, mut capacities) = {
+            let caps = crate::platform::disk::apfs::capacities(&disks);
+            let sum = crate::platform::disk::apfs::summarize(&disks, &caps);
+            (sum, caps)
+        };
+        #[cfg(not(target_os = "macos"))]
+        let storage = crate::platform::disk::combined_space(&disks);
+
         let disk_list: Vec<Value> = disks
             .iter()
             .map(|d| {
-                json!({
+                let mut obj = json!({
                     "name": d.name,
                     "mount_point": d.mount_point.display().to_string(),
                     "available_bytes": d.available_bytes,
                     "total_bytes": d.total_bytes,
                     "is_primary": d.is_primary,
                     "low": d.available_bytes < min_free_bytes
-                })
+                });
+                #[cfg(target_os = "macos")]
+                if let Some(cap) = capacities.remove(&d.dev_id)
+                    && let Some(map) = obj.as_object_mut()
+                {
+                    map.insert("capacity".to_string(), json!(cap));
+                }
+                obj
             })
             .collect();
 
@@ -121,11 +137,23 @@ impl McpServer {
             format!("Budget WARN: {}", warnings.join("; "))
         };
 
+        let mut storage_json = json!({
+            "total_bytes": storage.total_bytes,
+            "available_bytes": storage.available_bytes,
+            "volume_count": disks.len(),
+        });
+        if let Some(drives) = storage.drive_count
+            && let Some(map) = storage_json.as_object_mut()
+        {
+            map.insert("drive_count".to_string(), json!(drives));
+        }
+
         json!({
             "content": [{ "type": "text", "text": text }],
             "structuredContent": {
                 "status": status,
                 "warnings": warnings,
+                "storage": storage_json,
                 "disks": disk_list,
                 "quarantine_count": q_items.len(),
                 "quarantine_bytes": q_bytes,

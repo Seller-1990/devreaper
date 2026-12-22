@@ -570,6 +570,15 @@ pub fn run_command(cmd: Commands) -> Result<i32, String> {
 }
 
 #[derive(Debug, Serialize)]
+struct CheckDisk {
+    #[serde(flatten)]
+    disk: DiskUsage,
+    #[cfg(target_os = "macos")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    capacity: Option<crate::platform::disk::apfs::Capacity>,
+}
+
+#[derive(Debug, Serialize)]
 struct CheckReport {
     status: &'static str,
     exit_code: i32,
@@ -585,7 +594,8 @@ struct CheckReport {
     quarantine_items: usize,
     quarantine_bytes: u64,
     archive_count: usize,
-    disks: Vec<DiskUsage>,
+    storage: crate::platform::disk::StorageSummary,
+    disks: Vec<CheckDisk>,
     warnings: Vec<String>,
 }
 
@@ -715,6 +725,28 @@ fn cmd_check(args: CheckArgs) -> Result<i32, String> {
     }
 
     let exit_code = if warnings.is_empty() { 0 } else { 2 };
+    #[cfg(target_os = "macos")]
+    let (storage, mut capacities) = {
+        let caps = crate::platform::disk::apfs::capacities(&disks);
+        let sum = crate::platform::disk::apfs::summarize(&disks, &caps);
+        (sum, caps)
+    };
+    #[cfg(not(target_os = "macos"))]
+    let storage = crate::platform::disk::combined_space(&disks);
+
+    let check_disks: Vec<CheckDisk> = disks
+        .into_iter()
+        .map(|disk| {
+            #[cfg(target_os = "macos")]
+            let capacity = capacities.remove(&disk.dev_id);
+            CheckDisk {
+                disk,
+                #[cfg(target_os = "macos")]
+                capacity,
+            }
+        })
+        .collect();
+
     let report = CheckReport {
         status: if exit_code == 0 { "ok" } else { "warn" },
         exit_code,
@@ -734,7 +766,8 @@ fn cmd_check(args: CheckArgs) -> Result<i32, String> {
         quarantine_items,
         quarantine_bytes,
         archive_count,
-        disks,
+        storage,
+        disks: check_disks,
         warnings,
     };
 

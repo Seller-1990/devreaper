@@ -22,7 +22,7 @@ Verify `devreaper` is available on `PATH` (typically `~/.local/bin/devreaper` or
 command -v devreaper
 ```
 
-If missing, inform the user and offer to build/install it (`cargo install --path .`) before proceeding.
+If missing, inform the user and offer to install it via the one-line installer (`curl -fsSL https://raw.githubusercontent.com/shy3130/devreaper/main/scripts/install.sh | sh` on macOS/Linux, `irm https://raw.githubusercontent.com/shy3130/devreaper/main/scripts/install.ps1 | iex` on Windows) or `cargo install --git https://github.com/shy3130/devreaper --locked` before proceeding.
 
 ## Ironclad Safety Rules
 

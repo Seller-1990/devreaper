@@ -172,7 +172,7 @@ impl Cache {
             });
             self.pending = Some(rx);
             if self.fetched.is_none() {
-                wait = Duration::from_millis(250);
+                wait = Duration::from_millis(600);
             }
         }
         if let Some(rx) = &self.pending {
@@ -246,7 +246,7 @@ fn group(mounts: &[Mount<'_>], inventory: &Inventory) -> HashMap<u64, Capacity> 
     result
 }
 
-pub(super) fn summarize(disks: &[DiskUsage], groups: &HashMap<u64, Capacity>) -> StorageSummary {
+pub(crate) fn summarize(disks: &[DiskUsage], groups: &HashMap<u64, Capacity>) -> StorageSummary {
     let mut totals = StorageSummary::default();
     let mut seen = HashSet::new();
     let mut drives = HashSet::new();

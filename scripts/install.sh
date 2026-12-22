@@ -250,9 +250,14 @@ cp "$BIN_SRC" "$STAGE_BIN"
 chmod 755 "$STAGE_BIN"
 mv -f "$STAGE_BIN" "${INSTALL_DIR}/devreaper"
 
-INSTALLED_VER="$("${INSTALL_DIR}/devreaper" --version 2>/dev/null || echo "devreaper ${VERSION}")"
-say ""
-say "Installed ${INSTALLED_VER} to ${INSTALL_DIR}/devreaper"
+if INSTALLED_VER="$("${INSTALL_DIR}/devreaper" --version 2>&1)"; then
+  say ""
+  say "Installed ${INSTALLED_VER} to ${INSTALL_DIR}/devreaper"
+else
+  say ""
+  say "Installed devreaper ${VERSION} to ${INSTALL_DIR}/devreaper"
+  printf 'devreaper install warning: binary verification failed (%s)\n' "$INSTALLED_VER" >&2
+fi
 
 case ":${PATH:-}:" in
   *":${INSTALL_DIR}:"*)

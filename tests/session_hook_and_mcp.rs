@@ -1026,6 +1026,12 @@ fn mcp_exposes_model_tools_prompts_and_archive_search() {
     )
     .unwrap();
     assert!(budget["result"]["structuredContent"]["disks"].is_array());
+    assert!(
+        budget["result"]["structuredContent"]["storage"]["total_bytes"]
+            .as_u64()
+            .unwrap_or(0)
+            > 0
+    );
     assert!(matches!(
         budget["result"]["structuredContent"]["status"].as_str(),
         Some("ok") | Some("warn")
