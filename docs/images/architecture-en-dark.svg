@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 664" width="1200" height="664">
+  <defs>
+    <filter id="sh-dark" x="-6%" y="-10%" width="112%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#58687f"/>
+    </marker>
+    <marker id="arr-acc-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#fb923c"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="663" rx="16" fill="#0d1117" stroke="#262f3d"/>
+
+  <!-- Header -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <rect x="28" y="22" width="10" height="22" rx="5" fill="#fb923c"/>
+    <text x="48" y="39" font-size="18" font-weight="700" fill="#f1f5f9">DevReaper Architecture</text>
+    <rect x="822" y="20" width="350" height="26" rx="13" fill="#1e2736" stroke="#334155"/>
+    <text x="997" y="37" text-anchor="middle" font-size="12" font-weight="600" fill="#cbd5e1">Single Rust Binary · 100% Local · Zero Runtime</text>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <rect x="28" y="62" width="1144" height="114" rx="12" fill="#131922" stroke="#262f3d" filter="url(#sh-dark)"/>
+    <text x="48" y="86" font-size="11.5" font-weight="700" letter-spacing="0.06em" fill="#7c8aa0">01  INTERFACES &amp; CLIENTS</text>
+    <rect x="48" y="98" width="258" height="62" rx="9" fill="#18202c" stroke="#2c3748" stroke-width="1.2"/>
+    <g transform="translate(64,112)" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="2" width="14" height="12" rx="2.5"/>
+              <polyline points="4.5,6.5 7,8.5 4.5,10.5"/>
+              <line x1="8.5" y1="10.5" x2="11.5" y2="10.5"/>
+            </g>
+    <text x="88" y="125" font-size="14" font-weight="700" fill="#f1f5f9">Terminal TUI</text>
+    <text x="64" y="146" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fill="#94a3b8">devreaper · Keyboard &amp; Mouse</text>
+    <rect x="330" y="98" width="258" height="62" rx="9" fill="#18202c" stroke="#2c3748" stroke-width="1.2"/>
+    <g transform="translate(346,112)" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="2" width="14" height="12" rx="2.5"/>
+              <line x1="1" y1="6" x2="15" y2="6"/>
+              <circle cx="4" cy="4" r="0.6" fill="#94a3b8"/>
+              <circle cx="6.5" cy="4" r="0.6" fill="#94a3b8"/>
+            </g>
+    <text x="370" y="125" font-size="14" font-weight="700" fill="#f1f5f9">Web Console (GUI)</text>
+    <text x="346" y="146" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fill="#94a3b8">devreaper ui · 127.0.0.1</text>
+    <rect x="612" y="98" width="258" height="62" rx="9" fill="#18202c" stroke="#2c3748" stroke-width="1.2"/>
+    <g transform="translate(628,112)" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="5,4 1.5,8 5,12"/>
+              <polyline points="11,4 14.5,8 11,12"/>
+              <line x1="9" y1="3.5" x2="7" y2="12.5"/>
+            </g>
+    <text x="652" y="125" font-size="14" font-weight="700" fill="#f1f5f9">JSON CLI</text>
+    <text x="628" y="146" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fill="#94a3b8">check · scan · task · clean</text>
+    <rect x="894" y="98" width="258" height="62" rx="9" fill="#231710" stroke="#ea580c" stroke-width="1.2"/>
+    <g transform="translate(910,112)" fill="none" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 1.5 L9.8 6.2 L14.5 8 L9.8 9.8 L8 14.5 L6.2 9.8 L1.5 8 L6.2 6.2 Z"/>
+        </g>
+    <text x="934" y="125" font-size="14" font-weight="700" fill="#f1f5f9">AI Agents / Harnesses</text>
+    <text x="910" y="146" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fill="#94a3b8">Codex · Claude · Cursor · Pi ...</text>
+  </g>
+
+  <g fill="none" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M 177 176 L 177 207" stroke="#58687f" marker-end="url(#arr-dark)"/>
+    <path d="M 459 176 L 459 188 L 245 188 L 245 207" stroke="#58687f" marker-end="url(#arr-dark)"/>
+    <path d="M 741 176 L 741 188 L 965 188 L 965 207" stroke="#58687f" marker-end="url(#arr-dark)"/>
+    <path d="M 1023 176 L 1023 197 L 600 197 L 600 207" stroke="#fb923c" marker-end="url(#arr-acc-dark)"/>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <rect x="28" y="213" width="1144" height="206" rx="12" fill="#131922" stroke="#262f3d" filter="url(#sh-dark)"/>
+    <text x="48" y="238" font-size="11.5" font-weight="700" letter-spacing="0.06em" fill="#7c8aa0">02  LOCAL CORE ENGINE</text>
+    <text x="1152" y="238" text-anchor="end" font-size="11.5" font-weight="600" fill="#7c8aa0">Pre-Flight Reuse  →  Isolated Run &amp; Tracking  →  Archive-Before-Reap</text>
+    <rect x="48" y="251" width="348" height="152" rx="10" fill="#0f1e2e" stroke="#0284c7" stroke-width="1.1"/>
+    <text x="64" y="274" font-size="12" font-weight="700" fill="#38bdf8">Discovery &amp; Reuse</text>
+
+    <rect x="62" y="285" width="320" height="50" rx="7" fill="#121821" stroke="#283244"/>
+    <text x="74" y="306" font-size="13.5" font-weight="700" fill="#f1f5f9">Cross-Volume Scanner</text>
+    <text x="74" y="325" font-size="11.5" fill="#94a3b8">12+ Stacks · Layered Caches · APFS Dedup</text>
+
+    <rect x="62" y="343" width="320" height="50" rx="7" fill="#121821" stroke="#283244"/>
+    <text x="74" y="364" font-size="13.5" font-weight="700" fill="#f1f5f9">Env &amp; Worktree Advisor</text>
+    <text x="74" y="383" font-size="11.5" fill="#94a3b8">Existing .venv / target · Sibling Worktrees</text>
+    <rect x="426" y="251" width="348" height="152" rx="10" fill="#231710" stroke="#ea580c" stroke-width="1.1"/>
+    <text x="442" y="274" font-size="12" font-weight="700" fill="#fb923c">AI Bridge &amp; Attribution</text>
+
+    <rect x="440" y="285" width="320" height="50" rx="7" fill="#121821" stroke="#283244"/>
+    <text x="452" y="306" font-size="13.5" font-weight="700" fill="#f1f5f9">MCP Server &amp; Hooks</text>
+    <text x="452" y="325" font-size="11.5" fill="#94a3b8">10 Model Tools · 4 Prompts · Delta Hooks</text>
+
+    <rect x="440" y="343" width="320" height="50" rx="7" fill="#121821" stroke="#283244"/>
+    <text x="452" y="364" font-size="13.5" font-weight="700" fill="#f1f5f9">Local Privacy Ledger</text>
+    <text x="452" y="383" font-size="11.5" fill="#94a3b8">Dedup Project / Agent · Never Logs Prompts</text>
+    <rect x="804" y="251" width="348" height="152" rx="10" fill="#0f2218" stroke="#22c55e" stroke-width="1.1"/>
+    <text x="820" y="274" font-size="12" font-weight="700" fill="#4ade80">Managed Runs &amp; Archive</text>
+
+    <rect x="818" y="285" width="320" height="50" rx="7" fill="#121821" stroke="#283244"/>
+    <text x="830" y="306" font-size="13.5" font-weight="700" fill="#f1f5f9">Managed Task Runner</text>
+    <text x="830" y="325" font-size="11.5" fill="#94a3b8">Isolated TMPDIR · RESULTS_DIR · Budget</text>
+
+    <rect x="818" y="343" width="320" height="50" rx="7" fill="#121821" stroke="#283244"/>
+    <text x="830" y="364" font-size="13.5" font-weight="700" fill="#f1f5f9">Deterministic Archiver</text>
+    <text x="830" y="383" font-size="11.5" fill="#94a3b8">ARCHIVE.md · manifest · Copy Verification</text>
+  </g>
+
+  <g fill="none" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M 222 419 L 222 448" stroke="#58687f" marker-end="url(#arr-dark)"/>
+    <path d="M 600 419 L 600 430 L 365 430 L 365 448" stroke="#fb923c" marker-end="url(#arr-acc-dark)"/>
+    <path d="M 978 419 L 978 440 L 515 440 L 515 448" stroke="#58687f" marker-end="url(#arr-dark)"/>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <rect x="28" y="454" width="1144" height="184" rx="12" fill="#131922" stroke="#262f3d" filter="url(#sh-dark)"/>
+    <text x="48" y="479" font-size="11.5" font-weight="700" letter-spacing="0.06em" fill="#7c8aa0">03  5-LAYER SAFETY PIPELINE &amp; REVERSIBLE STORAGE</text>
+
+    <!-- 5-Layer Safety Box -->
+    <rect x="48" y="492" width="624" height="128" rx="10" fill="#231710" stroke="#ea580c" stroke-width="1.3"/>
+    <text x="64" y="516" font-size="14" font-weight="700" fill="#fb923c">5-Layer Safety Pipeline</text>
+    <text x="656" y="516" text-anchor="end" font-size="11.5" fill="#94a3b8">Every target clears all five gates before moving</text>
+    <rect x="64" y="528" width="190" height="40" rx="6" fill="#121821" stroke="#283244"/>
+    <text x="74" y="545" font-size="11.5" font-weight="700" fill="#f1f5f9">1. Hard Boundaries</text>
+    <text x="74" y="560" font-size="10.5" fill="#94a3b8">OS paths · Symlink guard</text>
+    <rect x="265" y="528" width="190" height="40" rx="6" fill="#121821" stroke="#283244"/>
+    <text x="275" y="545" font-size="11.5" font-weight="700" fill="#f1f5f9">2. Live Lock Re-check</text>
+    <text x="275" y="560" font-size="10.5" fill="#94a3b8">Procs · Open FDs · Cron</text>
+    <rect x="466" y="528" width="190" height="40" rx="6" fill="#121821" stroke="#283244"/>
+    <text x="476" y="545" font-size="11.5" font-weight="700" fill="#f1f5f9">3. 60s Race Window</text>
+    <text x="476" y="560" font-size="10.5" fill="#94a3b8">Skip recently written dirs</text>
+    <rect x="64" y="574" width="290" height="38" rx="6" fill="#121821" stroke="#283244"/>
+    <text x="74" y="590" font-size="11.5" font-weight="700" fill="#f1f5f9">4. Dependency Backup</text>
+    <text x="74" y="605" font-size="10.5" fill="#94a3b8">Export Python deps before cleanup</text>
+    <rect x="366" y="574" width="290" height="38" rx="6" fill="#121821" stroke="#283244"/>
+    <text x="376" y="590" font-size="11.5" font-weight="700" fill="#f1f5f9">5. Human/AI Isolation</text>
+    <text x="376" y="605" font-size="10.5" fill="#94a3b8">confirm_token · App-only permanent purge</text>
+
+    <path d="M 672 556 L 739 556" fill="none" stroke="#fb923c" stroke-width="1.8" marker-end="url(#arr-acc-dark)"/>
+    <text x="709" y="546" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fb923c">verified</text>
+
+    <!-- Vault (746..926, w=180) -->
+    <rect x="746" y="492" width="180" height="128" rx="10" fill="#0f1e2e" stroke="#0284c7" stroke-width="1.2"/>
+    <text x="836" y="524" text-anchor="middle" font-size="14" font-weight="700" fill="#38bdf8">Quarantine Vault</text>
+    <line x1="770" y1="538" x2="902" y2="538" stroke="#0284c7" stroke-opacity="0.5"/>
+    <text x="836" y="564" text-anchor="middle" font-size="11.5" fill="#f1f5f9">Atomic move · 1-click restore</text>
+    <text x="836" y="586" text-anchor="middle" font-size="11" fill="#94a3b8">Configurable TTL · Audit log</text>
+
+    <!-- Spacious 74px dashed connector Guard (1000) -> Vault (926) -->
+    <path d="M 1000 556 L 933 556" fill="none" stroke="#58687f" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-dark)"/>
+    <text x="963" y="546" text-anchor="middle" font-size="10" font-weight="500" fill="#7c8aa0">expiry / low</text>
+
+    <!-- Guard (1000..1152, w=152) -->
+    <rect x="1000" y="492" width="152" height="128" rx="10" fill="#18202c" stroke="#2c3748" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="1076" y="524" text-anchor="middle" font-size="13.5" font-weight="700" fill="#f1f5f9">Optional Guard</text>
+    <line x1="1020" y1="538" x2="1132" y2="538" stroke="#2c3748"/>
+    <text x="1076" y="564" text-anchor="middle" font-size="11" fill="#94a3b8">Off by default · Opt-in</text>
+    <text x="1076" y="586" text-anchor="middle" font-size="10.5" fill="#7c8aa0">launchd · systemd · Tasks</text>
+  </g>
+</svg>
