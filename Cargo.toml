@@ -3,6 +3,11 @@ name = "devreaper"
 version = "0.2.0"
 edition = "2024"
 license = "AGPL-3.0-only"
+readme = "README.md"
+homepage = "https://github.com/shy3130/devreaper"
+repository = "https://github.com/shy3130/devreaper"
+keywords = ["cli", "disk", "cleanup", "mcp", "ai-agent"]
+categories = ["command-line-utilities", "development-tools"]
 exclude = ["/ui/node_modules/"]
 description = "Fast macOS/Linux/Windows virtual environment health auditor and AI temporary disk guard"
 
