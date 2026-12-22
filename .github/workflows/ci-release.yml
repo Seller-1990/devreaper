@@ -182,7 +182,7 @@ jobs:
           PY
       - name: E2E test one-line installer (Windows PowerShell)
         if: matrix.e2e_install == 'ps1'
-        shell: pwsh
+        shell: bash
         run: |
           python - <<'PY'
           import functools, http.server, json, os, socketserver, subprocess, tempfile, threading
