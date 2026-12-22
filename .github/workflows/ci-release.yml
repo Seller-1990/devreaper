@@ -69,15 +69,19 @@ jobs:
         include:
           - os: macos-latest
             target: aarch64-apple-darwin
+            e2e_install: sh
           - os: macos-latest
             target: x86_64-apple-darwin
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+            zigbuild: true
+            e2e_install: sh
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
-            cross_linux_arm64: true
+            zigbuild: true
           - os: windows-latest
             target: x86_64-pc-windows-msvc
+            e2e_install: ps1
     env:
       ARCHIVE_NAME: devreaper-${{ github.ref_name }}-${{ matrix.target }}
     steps:
@@ -88,16 +92,19 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      - name: Install Linux ARM64 cross-toolchain
-        if: matrix.cross_linux_arm64 == true
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Set up Python for cargo-zigbuild
+        if: matrix.zigbuild == true
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install cargo-zigbuild (glibc 2.28 target)
+        if: matrix.zigbuild == true
+        run: python -m pip install --no-input cargo-zigbuild
+      - name: Build release binary (Linux glibc 2.28)
+        if: matrix.zigbuild == true
+        run: cargo zigbuild --release --locked --target ${{ matrix.target }}.2.28
       - name: Build release binary
-        env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
-          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
-          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
+        if: matrix.zigbuild != true
         run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Include licenses and matching source link
         shell: bash
@@ -117,7 +124,11 @@ jobs:
           file "$BIN" || true
           if [ "${{ runner.os }}" = "Linux" ]; then
             echo "Required GLIBC versions for ${{ matrix.target }}:"
-            (readelf -V "$BIN" 2>/dev/null | grep -oE 'GLIBC_[0-9.]+' | sort -uV || true)
+            VERS="$(readelf -V "$BIN" 2>/dev/null | grep -oE 'GLIBC_[0-9.]+' | sort -uV || true)"
+            printf '%s\n' "$VERS"
+            MAX_GLIBC="$(printf '%s\n' "$VERS" | sed 's/GLIBC_//' | tail -n 1)"
+            echo "Max GLIBC version: ${MAX_GLIBC}"
+            python3 -c 'import sys; v = tuple(int(x) for x in sys.argv[1].split(".")); assert v <= (2, 28), f"GLIBC {sys.argv[1]} exceeds 2.28"' "$MAX_GLIBC"
           elif [ "${{ runner.os }}" = "macOS" ]; then
             codesign -dvv "$BIN" 2>&1 || true
           fi
@@ -138,6 +149,73 @@ jobs:
           Compress-Archive -Path "dist/${NAME}" -DestinationPath "dist/${NAME}.zip" -Force
           $hash = (Get-FileHash "dist/${NAME}.zip" -Algorithm SHA256).Hash.ToLower()
           "${hash}  ${NAME}.zip" | Out-File -Encoding ascii "dist/${NAME}.zip.sha256"
+      - name: E2E test one-line installer (Unix)
+        if: matrix.e2e_install == 'sh'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import functools, http.server, json, os, socketserver, subprocess, tempfile, threading
+
+          version = os.environ["GITHUB_REF_NAME"]
+          handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory="dist")
+          httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+          port = httpd.server_address[1]
+          threading.Thread(target=httpd.serve_forever, daemon=True).start()
+          try:
+              with tempfile.TemporaryDirectory() as td:
+                  install_dir = os.path.join(td, "bin")
+                  env = os.environ.copy()
+                  env["DEVREAPER_BASE_URL"] = f"http://127.0.0.1:{port}"
+                  subprocess.run(["sh", "scripts/install.sh", "--version", version, "--dir", install_dir], env=env, check=True)
+                  bin_path = os.path.join(install_dir, "devreaper")
+                  ver = subprocess.run([bin_path, "--version"], text=True, capture_output=True, check=True)
+                  print("Verified installed version:", ver.stdout.strip())
+                  chk = subprocess.run([bin_path, "check", "--fast", "--json"], text=True, capture_output=True)
+                  assert chk.returncode in (0, 2), f"unexpected check rc {chk.returncode}: {chk.stderr}"
+                  data = json.loads(chk.stdout)
+                  assert data["disks"], "expected at least one disk"
+                  subprocess.run(["sh", "scripts/install.sh", "--uninstall", "--dir", install_dir], env=env, check=True)
+                  assert not os.path.exists(bin_path), "binary still exists after uninstall"
+                  print("Unix installer E2E test PASSED!")
+          finally:
+              httpd.shutdown()
+          PY
+      - name: E2E test one-line installer (Windows PowerShell)
+        if: matrix.e2e_install == 'ps1'
+        shell: pwsh
+        run: |
+          python - <<'PY'
+          import functools, http.server, json, os, socketserver, subprocess, tempfile, threading
+
+          version = os.environ["GITHUB_REF_NAME"]
+          handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory="dist")
+          httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+          port = httpd.server_address[1]
+          threading.Thread(target=httpd.serve_forever, daemon=True).start()
+          try:
+              with tempfile.TemporaryDirectory() as td:
+                  install_dir = os.path.join(td, "bin")
+                  env = os.environ.copy()
+                  env["DEVREAPER_BASE_URL"] = f"http://127.0.0.1:{port}"
+                  env["DEVREAPER_VERSION"] = version
+                  env["DEVREAPER_INSTALL_DIR"] = install_dir
+                  ps_cmd = "$ErrorActionPreference='Stop'; Invoke-Expression (Get-Content -Raw 'scripts/install.ps1')"
+                  subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_cmd], env=env, check=True)
+                  bin_path = os.path.join(install_dir, "devreaper.exe")
+                  assert os.path.isfile(bin_path), "devreaper.exe missing after install"
+                  ver = subprocess.run([bin_path, "--version"], text=True, capture_output=True, check=True)
+                  print("Verified Windows installed version:", ver.stdout.strip())
+                  chk = subprocess.run([bin_path, "check", "--fast", "--json"], text=True, capture_output=True)
+                  assert chk.returncode in (0, 2), f"unexpected check rc {chk.returncode}: {chk.stderr}"
+                  data = json.loads(chk.stdout)
+                  assert data["disks"], "expected at least one disk"
+                  env["DEVREAPER_UNINSTALL"] = "1"
+                  subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_cmd], env=env, check=True)
+                  assert not os.path.exists(bin_path), "devreaper.exe still exists after uninstall"
+                  print("Windows PowerShell installer E2E test PASSED!")
+          finally:
+              httpd.shutdown()
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.target }}
