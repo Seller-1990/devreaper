@@ -1,0 +1,37 @@
+[package]
+name = "devreaper"
+version = "0.2.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+exclude = ["/ui/node_modules/"]
+description = "Fast macOS/Linux/Windows virtual environment health auditor and AI temporary disk guard"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.28"
+ratatui = "0.29"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.33"
+toml = "0.8"
+toml_edit = "0.22"
+tempfile = "3"
+trash = "5"
+unicode-width = "0.2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+signal-hook = "0.3"
+
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+
+[target.'cfg(windows)'.dependencies]
+ctrlc = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -1,0 +1,228 @@
+/* DevReaper Console — Native Precision System Utility Design System */
+
+:root {
+  color-scheme: light dark;
+
+  /* Warm neutral macOS utility surfaces */
+  --bg-app: #f5f5f4;
+  --bg-rail: #ececeb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8f8f7;
+  --bg-hover: #f2f2f0;
+  --bg-selected: #edf3f9;
+  --bg-selected-border: #0a66c2;
+
+  --border: rgba(20, 20, 19, 0.085);
+  --border-strong: rgba(20, 20, 19, 0.16);
+
+  --ink: #141413;
+  --ink-2: #52524e;
+  --ink-3: #85857e;
+
+  /* Crisp technical semantic accents (zero gradients, zero indigo-purple) */
+  --accent: #0a66c2;
+  --accent-soft: rgba(10, 102, 194, 0.1);
+  --accent-fg: #08519c;
+
+  --ok: #15803d;
+  --ok-dot: #16a34a;
+  --ok-soft: rgba(22, 163, 74, 0.1);
+
+  --warn: #b45309;
+  --warn-dot: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.11);
+
+  --err: #c81e1e;
+  --err-dot: #dc2626;
+  --err-soft: rgba(220, 38, 38, 0.09);
+
+  /* Segmented storage bar flat tones */
+  --seg-envs: #2563eb;
+  --seg-caches: #d97706;
+  --seg-tmp: #0d9488;
+  --seg-vault: #dc2626;
+  --seg-used: #cfcfc9;
+
+  /* Soft category chip tints (restrained 9-11% washes) */
+  --teal: #0f766e;
+  --teal-soft: rgba(13, 148, 136, 0.11);
+  --blue: #1d4ed8;
+  --blue-soft: rgba(37, 99, 235, 0.1);
+  --amber: #b45309;
+  --amber-soft: rgba(217, 119, 6, 0.11);
+  --rose: #be123c;
+  --rose-soft: rgba(220, 38, 38, 0.09);
+  --brand-bg: #18181b;
+  --brand-fg: #fafafa;
+
+  --font: var(
+    --font-sans,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Helvetica Neue",
+    "PingFang SC",
+    "Segoe UI",
+    sans-serif
+  );
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-app: #111112;
+    --bg-rail: #161618;
+    --bg-surface: #1a1a1c;
+    --bg-subtle: #202022;
+    --bg-hover: #242427;
+    --bg-selected: #1b2533;
+    --bg-selected-border: #3b82f6;
+
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+
+    --ink: #ededeb;
+    --ink-2: #a0a09b;
+    --ink-3: #6c6c67;
+
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.15);
+    --accent-fg: #60a5fa;
+
+    --ok: #34d399;
+    --ok-dot: #22c55e;
+    --ok-soft: rgba(34, 197, 94, 0.13);
+
+    --warn: #fbbf24;
+    --warn-dot: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.13);
+
+    --err: #f87171;
+    --err-dot: #ef4444;
+    --err-soft: rgba(239, 68, 68, 0.14);
+
+    --seg-envs: #3b82f6;
+    --seg-caches: #eab308;
+    --seg-tmp: #2dd4bf;
+    --seg-vault: #f87171;
+    --seg-used: #38383c;
+
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+    --blue: #60a5fa;
+    --blue-soft: rgba(59, 130, 246, 0.15);
+    --amber: #fbbf24;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --rose: #fb7185;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --brand-bg: #f4f4f5;
+    --brand-fg: #141416;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-app: #111112;
+  --bg-rail: #161618;
+  --bg-surface: #1a1a1c;
+  --bg-subtle: #202022;
+  --bg-hover: #242427;
+  --bg-selected: #1b2533;
+  --bg-selected-border: #3b82f6;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  --ink: #ededeb;
+  --ink-2: #a0a09b;
+  --ink-3: #6c6c67;
+
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-fg: #60a5fa;
+
+  --ok: #34d399;
+  --ok-dot: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.13);
+
+  --warn: #fbbf24;
+  --warn-dot: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.13);
+
+  --err: #f87171;
+  --err-dot: #ef4444;
+  --err-soft: rgba(239, 68, 68, 0.14);
+
+  --seg-envs: #3b82f6;
+  --seg-caches: #eab308;
+  --seg-tmp: #2dd4bf;
+  --seg-vault: #f87171;
+  --seg-used: #38383c;
+
+  --teal: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, 0.14);
+  --blue: #60a5fa;
+  --blue-soft: rgba(59, 130, 246, 0.15);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --rose: #fb7185;
+  --rose-soft: rgba(244, 63, 94, 0.14);
+  --brand-bg: #f4f4f5;
+  --brand-fg: #141416;
+}
+
+/* Blend natively with Antigravity MCP host surface variables */
+:root[data-shell="mcp"] {
+  --bg-app: var(--color-background-primary, #ffffff);
+  --bg-rail: var(--color-background-secondary, #f5f5f4);
+  --bg-surface: var(--color-background-primary, #ffffff);
+  --bg-subtle: var(--color-background-secondary, #f5f5f4);
+  --bg-hover: var(--color-background-tertiary, #ececeb);
+  --ink: var(--color-text-primary, #141413);
+  --ink-2: var(--color-text-secondary, #52524e);
+  --ink-3: var(--color-text-tertiary, #85857e);
+  --border: var(--color-border-primary, rgba(20, 20, 19, 0.1));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-app);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+.ic {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -2px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+

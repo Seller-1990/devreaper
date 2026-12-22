@@ -1,0 +1,336 @@
+/* ==================== Workbench Shell ==================== */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+}
+
+.rail {
+  display: none;
+}
+
+.inspector {
+  display: none;
+}
+
+.mobile-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg-rail);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+}
+
+.ws-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-main {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .shell {
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    --rail-width: 220px;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+
+  .mobile-bar {
+    display: none;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg-rail);
+    border-right: 1px solid var(--border);
+    user-select: none;
+  }
+
+  .workspace {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .ws-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .ws-main {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1200px) {
+  .shell {
+    --rail-width: 224px;
+  }
+
+  .ws-body {
+    grid-template-columns: minmax(0, 1fr) 318px;
+  }
+
+  .shell.no-inspector .ws-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    background: var(--bg-subtle);
+    border-left: 1px solid var(--border);
+  }
+
+  .shell.no-inspector .inspector {
+    display: none;
+  }
+}
+
+/* ==================== Left Source-List Rail ==================== */
+
+.rail-head {
+  height: 46px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wordmark-mark {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wordmark-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.16));
+}
+
+.wordmark-name {
+  font-size: 13.5px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.wordmark-ver {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  margin-left: 1px;
+}
+
+.poll-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 11px;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.poll-btn:hover {
+  background: var(--bg-hover);
+  color: var(--ink-2);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--ink-3);
+}
+
+.dot.ok {
+  background: var(--ok-dot);
+}
+
+.dot.warn {
+  background: var(--warn-dot);
+}
+
+.dot.err {
+  background: var(--err-dot);
+}
+
+.dot.accent {
+  background: var(--accent);
+}
+
+.rail-nav-wrap {
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.rail-nav-wrap [data-view="vault"] { margin-top: 10px; }
+
+.rail-item {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 90ms ease, color 90ms ease;
+}
+
+.rail-item:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+.rail-item.active {
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.045),
+    inset 0 0 0 1px var(--border);
+}
+
+.rail-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rail-item-left .ic {
+  color: var(--ink-3);
+  transition: color 100ms ease;
+}
+
+.rail-item[data-view="tmp"]:hover .ic,
+.rail-item[data-view="tmp"].active .ic {
+  color: var(--teal);
+}
+.rail-item[data-view="envs"]:hover .ic,
+.rail-item[data-view="envs"].active .ic {
+  color: var(--blue);
+}
+.rail-item[data-view="caches"]:hover .ic,
+.rail-item[data-view="caches"].active .ic {
+  color: var(--amber);
+}
+.rail-item[data-view="sessions"]:hover .ic,
+.rail-item[data-view="sessions"].active .ic {
+  color: var(--accent);
+}
+.rail-item[data-view="vault"]:hover .ic,
+.rail-item[data-view="vault"].active .ic {
+  color: var(--rose);
+}
+.rail-item[data-view="settings"]:hover .ic,
+.rail-item[data-view="settings"].active .ic {
+  color: var(--accent);
+}
+
+.rail-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+
+.rail-item.active .rail-meta {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Leave room for “Envs & Builds” alongside four-digit capacities. */
+.rail-meta:lang(en) {
+  font-size: 11.5px;
+  gap: 3px;
+}
+
+.rail-meta .rail-unit {
+  width: 20px;
+  font-size: 10.5px;
+  font-weight: 450;
+  text-align: right;
+  color: color-mix(in srgb, var(--ink-2) 65%, var(--ink-3));
+}
+
+.rail-meta.muted {
+  color: var(--ink-3);
+}
+
+.rail-item .rail-meta.cleanup {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.rail-meta.cleanup .rail-unit {
+  color: inherit;
+}
+

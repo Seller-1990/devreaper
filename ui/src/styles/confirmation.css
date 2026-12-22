@@ -1,0 +1,138 @@
+/* ==================== Centered Safety Confirmation Modal ==================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.confirm-modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.confirm-modal-head {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.confirm-modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 640;
+  color: var(--ink);
+}
+
+.confirm-modal.warn .confirm-modal-title {
+  color: var(--warn);
+}
+
+.confirm-modal.danger .confirm-modal-title {
+  color: var(--err);
+}
+
+.confirm-modal.restore { max-width: 560px; max-height: calc(100dvh - 32px); }
+.confirm-modal.restore .confirm-modal-body { overflow-y: auto; }
+.restore-picker {
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.restore-all {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  color: var(--ink);
+  font-weight: 580;
+  cursor: pointer;
+}
+.restore-picker .smart-cat-list { max-height: min(38dvh, 340px); }
+.restore-picker .smart-item-path { white-space: normal; overflow-wrap: anywhere; }
+
+.step-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.confirm-modal-body {
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confirm-target-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.confirm-target-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.confirm-target-size {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.confirm-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.confirm-modal.danger .confirm-desc strong {
+  color: var(--err);
+}
+
+.confirm-modal-foot {
+  padding: 10px 15px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.confirm-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+

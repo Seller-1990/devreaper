@@ -1,0 +1,68 @@
+/* The three rankings compare actual sizes within each category. */
+.ov-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.ov-ranking.tmp { --bar: var(--seg-tmp); --fg: var(--teal); --tint: var(--teal-soft); }
+.ov-ranking.envs { --bar: var(--seg-envs); --fg: var(--blue); --tint: var(--blue-soft); }
+.ov-ranking.caches { --bar: var(--seg-caches); --fg: var(--amber); --tint: var(--amber-soft); }
+.ov-ranking-head, .ov-all, .ov-rank-icon { display: flex; align-items: center; gap: 8px; }
+.ov-ranking-head { padding: 11px 15px; }
+.ov-ranking-head h2 { margin: 0; font-size: 13px; font-weight: 640; }
+.ov-rank-icon {
+  background: var(--tint);
+  color: var(--fg);
+  flex: none;
+  justify-content: center;
+  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+}
+.ov-ranking button {
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.ov-ranking .ov-all { gap: 3px; margin-left: auto; padding: 4px 0; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+.ov-ranking .ov-all:hover { color: var(--accent-fg); }
+.ov-ranking .ov-rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  text-align: left;
+  gap: 6px 8px;
+  padding: 11px 15px;
+  border-top: 1px solid var(--border);
+  line-height: 1.32;
+  font-size: 11.5px;
+}
+.ov-rank-row:hover { background: var(--bg-hover); }
+.ov-rank-row:last-child { border-radius: 0 0 12px 12px; }
+.ov-rank-row strong, .ov-rank-info { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.ov-rank-row strong { font-size: 13px; font-weight: 590; }
+.ov-rank-info, .ov-rank-status { color: var(--ink-2); }
+.ov-rank-status { text-align: right; }
+.ov-rank-status.cleanable { color: var(--ok); font-weight: 580; }
+.ov-rank-status.review { color: var(--warn); }
+.ov-rank-size { text-align: right; font-family: var(--mono); font-size: 12px; font-weight: 620; }
+.ov-rank-track { grid-column: 1 / -1; height: 4px; background: var(--border); border-radius: 3px; }
+.ov-rank-track i { display: block; height: 100%; border-radius: inherit; background: var(--bar); }
+@media (max-width: 1100px) {
+  .ov-rank-grid { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); }
+}
+@media (max-width: 560px) {
+  .ov-safe-pill { white-space: normal; }
+}
+
+.ov-panel-empty {
+  padding: 28px 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-3);
+  margin: auto 0;
+}
+

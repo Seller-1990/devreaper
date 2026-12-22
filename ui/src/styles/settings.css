@@ -1,0 +1,309 @@
+/* ==================== Settings Page (macOS Inset Grouped) ==================== */
+
+.settings-page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 24px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.settings-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.settings-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--ink);
+}
+
+.sg-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+}
+
+.sg-icon.t-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.sg-icon.t-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.sg-icon.t-teal {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.sg-icon.t-blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.sg-icon.t-accent {
+  background: var(--accent-soft);
+  color: var(--accent-fg);
+}
+.sg-icon.t-rose {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.settings-group-hint {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.settings-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
+  overflow: hidden;
+}
+
+.setting-row {
+  padding: 11px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.setting-row:first-child {
+  border-top: none;
+}
+
+.setting-row.setting-link {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--ink-2);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.setting-link + .setting-link { border-top: 1px solid var(--border); }
+.setting-link:hover { background: var(--bg-hover); }
+.setting-link .setting-ctrl { align-self: center; }
+.setting-link .setting-desc { color: var(--ink-2); }
+
+.setting-row.guard-hero {
+  background: linear-gradient(180deg, var(--bg-subtle), var(--bg-surface));
+}
+
+.setting-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-label {
+  font-size: 12.5px;
+  font-weight: 560;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.setting-desc {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+.setting-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Native macOS-style toggle switch */
+.switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: var(--border-strong);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 140ms ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  transition: transform 140ms ease;
+}
+
+.switch.on {
+  background: var(--ok);
+}
+
+.switch.on::after {
+  transform: translateX(14px);
+}
+
+.switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Segmented control */
+.seg-control {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.seg-opt {
+  height: 24px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 4.5px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 520;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 100ms ease, color 100ms ease;
+}
+
+.seg-opt:hover:not(:disabled):not(.active) {
+  color: var(--ink);
+}
+
+.seg-opt.active {
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--border);
+}
+
+.seg-opt:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Numeric input with inline unit badge */
+.num-field {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color 100ms ease;
+}
+
+.num-field:focus-within {
+  border-color: var(--accent);
+}
+
+.setting-input {
+  width: 66px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 8px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--ink);
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.setting-input::-webkit-outer-spin-button,
+.setting-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.num-unit {
+  height: 100%;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ink-3);
+  background: var(--bg-subtle);
+  border-left: 1px solid var(--border);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.setting-path-pill {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 8px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .settings-page {
+    padding: 14px 12px 32px;
+    gap: 18px;
+  }
+
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .setting-ctrl {
+    align-self: flex-end;
+  }
+}
+

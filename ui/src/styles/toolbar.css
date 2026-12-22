@@ -1,0 +1,240 @@
+/* Flat Segmented Storage Bar */
+/* ==================== Workspace Top Bar & Storage Strip ==================== */
+
+.ws-header {
+  min-height: 50px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+}
+
+.ws-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ws-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+}
+
+.ws-icon.t-teal {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.ws-icon.t-blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.ws-icon.t-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.ws-icon.t-rose {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+.ws-icon.t-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ws-icon.t-accent {
+  background: var(--accent-soft);
+  color: var(--accent-fg);
+}
+
+.ws-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ws-summary {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-summary strong {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.ws-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 899px) {
+  .ws-header {
+    display: none;
+  }
+}
+
+/* ==================== Filter Toolbar ==================== */
+
+.subbar {
+  padding: 7px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+}
+
+@media (max-width: 899px) {
+  .subbar {
+    padding: 7px 10px;
+    gap: 7px;
+  }
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.filter-btn:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+.filter-btn.active {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.filter-btn.active .filter-count {
+  color: var(--accent-fg);
+  opacity: 0.85;
+}
+
+.filter-count {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 220px;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .search-box {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
+  .kbd-hint {
+    display: none;
+  }
+}
+
+.search-box .ic-search {
+  position: absolute;
+  left: 8px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.search-field {
+  width: 100%;
+  height: 27px;
+  padding: 0 26px 0 27px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 100ms ease;
+}
+
+.search-field:focus {
+  border-color: var(--accent);
+}
+
+.search-field::placeholder {
+  color: var(--ink-3);
+}
+
+.kbd-hint {
+  position: absolute;
+  right: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0 4px;
+  line-height: 15px;
+  pointer-events: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+

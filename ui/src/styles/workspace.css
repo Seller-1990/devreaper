@@ -1,0 +1,191 @@
+/* ==================== Mobile / Compact MCP Header ==================== */
+
+.m-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.m-disk-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.m-disk-chip.warn {
+  color: var(--err);
+  border-color: rgba(220, 38, 38, 0.4);
+}
+
+.m-tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.m-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.m-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 540;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.m-tab:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+.m-tab.active {
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-weight: 620;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.m-tab .ic { display: none; }
+@media (max-width: 440px) {
+  .m-tab { padding: 6px 4px; flex: 1 0 auto; justify-content: center; }
+}
+@media (max-width: 374px) {
+  .m-tabs:lang(en) { gap: 0; }
+  .m-tab:lang(en) { padding-inline: 3px; }
+  .m-tab:lang(en)[data-view="settings"] .ic { display: block; }
+  .m-tab:lang(en)[data-view="settings"] span { display: none; }
+}
+
+/* ==================== Workspace Status Footer ==================== */
+
+.ws-footer {
+  height: 28px;
+  padding: 0 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+@media (max-width: 899px) {
+  .ws-footer {
+    padding: 0 10px;
+  }
+}
+
+/* ==================== Floating Toast (Zero Layout Shift) ==================== */
+
+.toast-float {
+  position: fixed;
+  right: 16px;
+  bottom: 36px;
+  z-index: 60;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.toast-float.err {
+  border-color: rgba(220, 38, 38, 0.5);
+  color: var(--err);
+}
+
+.toast-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+/* ==================== Shortcut Popover ==================== */
+
+.kbd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.kbd-modal {
+  width: 100%;
+  max-width: 340px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.kbd-modal-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 620;
+}
+
+.kbd-list {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+

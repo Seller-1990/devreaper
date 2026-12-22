@@ -1,0 +1,9 @@
+@media (max-width: 1100px) {
+  .ov-hero-grid { grid-template-columns: 1fr; }
+  .ov-reclaim-card { order: -1; gap: 11px; }
+}
+
+@media (max-width: 880px) {
+  .ov-page { padding: 14px 14px 24px; }
+}
+

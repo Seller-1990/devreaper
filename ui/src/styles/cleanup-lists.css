@@ -1,0 +1,97 @@
+/* Cleanup lists use the same action colors in filters, rows and details. */
+.cleanup-bar { padding-block: 11px; }
+.cleanup-bar .filter-group { gap: 4px; }
+.cleanup-bar .filter-btn { height: 30px; gap: 5px; font-size: 12.5px; }
+.cleanup-bar .filter-count { color: inherit; font: 550 11px var(--mono); opacity: .85; }
+.cleanup-bar .cleanable { color: var(--ok); }
+.cleanup-bar .review { color: var(--warn); }
+.cleanup-bar .filter-btn:is(.cleanable, .review, .keep).active { border-color: currentColor; }
+.cleanup-bar .filter-btn.cleanable.active { background: var(--ok-soft); }
+.cleanup-bar .filter-btn.review.active { background: var(--warn-soft); }
+.cleanup-bar .filter-btn.keep.active { color: var(--ink-2); background: var(--bg-hover); }
+.cleanup-bar .filter-btn:disabled { color: var(--ink-3); cursor: default; background: none; }
+.cleanup-tools { display: flex; gap: 8px; align-items: center; flex: 1 1 222px; min-width: 0; justify-content: flex-end; }
+.cleanup-tools .search-box { flex: 1; max-width: 220px; min-width: 0; }
+.cleanup-more { display: flex; align-items: center; position: relative; color: var(--ink-2); }
+.cleanup-more select {
+  border: 1px solid var(--border-strong);
+  color: inherit;
+  border-radius: 6px;
+  padding: 0 22px 0 9px;
+  background: var(--bg-surface);
+  height: 28px;
+  font-size: 12px;
+  width: 88px;
+  appearance: none;
+  cursor: pointer;
+}
+.cleanup-more.active select { width: 119px; color: var(--accent-fg); border-color: currentColor; }
+:lang(en) .cleanup-more select { width: 138px; }
+.cleanup-more svg { position: absolute; right: 7px; pointer-events: none; }
+.cleanup-mobile-summary, .decision-mobile, .compact-reason { display: none; }
+.cleanup-table .grid-row { padding-block: 9px; }
+.cleanup-table .cell-primary { gap: 3px; }
+.cleanup-table .cell-name { font-size: 13px; }
+.cleanup-table .cell-sub { font-size: 11.5px; }
+.cleanup-table .meta-cell { color: var(--ink-2); font-size: 12px; }
+.cleanup-table .row-acts { opacity: 1; }
+.cleanup-table .size-fill { background: var(--ink-3); }
+.cleanup-table .tier-cleanable .size-fill { background: var(--ok-dot); opacity: .82; }
+.cleanup-table .tier-review .size-fill { background: var(--warn-dot); opacity: .75; }
+.cleanup-table .tier-keep input:disabled { visibility: hidden; }
+.decision {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 580;
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--ink-2);
+  background: var(--bg-rail);
+}
+.decision.cleanable, .decision-action.cleanable { color: var(--ok); background: var(--ok-soft); }
+.decision.review, .decision-action.review { color: var(--warn); background: var(--warn-soft); }
+.decision-action { border-color: transparent; font-weight: 560; }
+.decision-action:hover:not(:disabled) { border-color: currentColor; }
+.cleanup-preview.btn { background: #14743b; color: white; border-color: transparent; }
+.cleanup-preview.btn:hover:not(:disabled) { background: #105d30; }
+.decision-help { color: var(--ink-2); font-size: 12px; line-height: 1.6; margin-top: 8px; }
+@media (min-width: 721px) and (max-width: 1040px), (min-width: 1200px) and (max-width: 1350px) {
+  .cleanup-table .cols-6 { grid-template-columns: 20px minmax(0, 1fr) 92px 84px 112px; }
+  .cleanup-table .col-meta { display: none; }
+  .compact-reason { display: block; font-size: 11px; padding-top: 2px; color: var(--ink-2); }
+  .cleanup-bar .filter-group { gap: 1px; }
+  .cleanup-bar .filter-btn { padding-inline: 6px; gap: 4px; }
+  .cleanup-tools .search-box { max-width: 185px; }
+  .cleanup-table .cols-cache { grid-template-columns: minmax(0,1fr) 105px 85px 96px 92px; }
+}
+@media (min-width: 900px) and (max-width: 1120px) {
+  .ws-header:has(.cleanup-preview) .ws-actions .mono { display: none; }
+}
+@media (max-width: 899px) {
+  .cleanup-mobile-summary { display: block; padding: 9px 12px 0; font-size: 12px; color: var(--ink-2); }
+  .cleanup-bar { padding-block: 8px; }
+}
+@media (max-width: 720px) {
+  .cleanup-bar .filter-group { flex: 1 1 100%; justify-content: space-between; gap: 2px; }
+  .cleanup-bar .filter-btn { padding-inline: 5px; font-size: 12px; gap: 3px; }
+  .cleanup-bar .filter-btn svg { display: none; }
+  .cleanup-tools .search-box { max-width: none; }
+  .decision-mobile { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 11px; }
+  .decision-mobile .decision { font-size: 11px; padding: 1px 5px; }
+  .cleanup-table .cell-name-row { gap: 4px; }
+  .cleanup-table .cell-kind { font-size: 10px; padding-inline: 4px; }
+  .cleanup-table .size-num, .cleanup-table .cache-estimate { font-size: 11px; }
+}
+
+.insp-head .decision-help { margin-top: 0; }
+.insp-head .insp-primary-row, .insp-head .decision-help + button { margin-top: 5px; }
+.cleanup-details { padding: 14px 16px; font-size: 12px; color: var(--ink-2); }
+.inline-detail-inner .cleanup-details { padding: 6px 0; }
+.cleanup-details summary { cursor: pointer; font-weight: 550; }
+.cleanup-details .kv-list, .cleanup-details .insp-note, .cleanup-details .btn-danger-link { margin-top: 12px; }
+
+

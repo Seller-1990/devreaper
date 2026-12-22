@@ -1,0 +1,121 @@
+/* Extra Scan Roots (Settings -> Policy & Scan) */
+.scan-roots .settings-group-hint { color: var(--ink-2); }
+.root-entry-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+}
+
+.root-entry-row + .root-entry-row, .root-entry-row + .root-add-block {
+  border-top: 1px solid var(--border);
+}
+
+.root-entry-icon { color: var(--accent-fg); display: flex; }
+.root-entry-row .setting-label { flex-wrap: wrap; gap: 3px 7px; }
+.root-entry-row bdi, .root-ext-chip bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root-location {
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+.root-entry-row .icon-btn, .root-entry-row .root-remove { color: var(--ink-2); }
+.root-entry-row .root-remove:hover:not(:disabled) {
+  color: var(--err);
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.root-add-block {
+  padding: 12px 14px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  background: var(--bg-subtle);
+}
+
+.root-add-row, .root-field, .root-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.root-field {
+  min-width: 0;
+  flex: 1;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  gap: 0;
+}
+.root-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.root-field .add-rule-input { background: transparent; border: 0; flex: 1; }
+.root-field .add-rule-input::placeholder { color: var(--ink-2); }
+.root-add-row .btn-primary { height: 34px; padding: 0 16px; border-radius: 6px; }
+.root-choose, .root-from-file, .root-ext-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink-2);
+  border: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 0;
+  height: 24px;
+}
+.root-choose {
+  flex-shrink: 0;
+  height: 100%;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--accent-fg);
+  padding: 0 11px;
+  border-left: 1px solid var(--border);
+  border-radius: 0 5px 5px 0;
+}
+.root-choose:hover:not(:disabled) { background: var(--accent-soft); }
+.root-shortcuts { flex-wrap: wrap; }
+.root-from-file:hover:not(:disabled) { color: var(--accent-fg); }
+.root-ext-chip {
+  max-width: 100%;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink);
+}
+.root-ext-chip .mono { color: var(--ink-2); font-size: 11px; }
+.root-ext-chip:hover:not(:disabled), .root-ext-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-fg);
+}
+.root-choose:disabled, .root-shortcuts button:disabled { cursor: default; opacity: .56; }
+.scan-roots button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#root-feedback { color: var(--ink-2); font-size: 12px; overflow-wrap: anywhere; }
+#root-feedback:empty { display: none; }
+#root-feedback.is-error { color: var(--err); }
+
+@media (max-width: 640px) {
+  .root-entry-row { padding: 12px; gap: 7px; }
+  .root-entry-row .setting-ctrl { align-self: center; gap: 2px; }
+  .root-add-block { padding: 10px; }
+  .root-add-row { gap: 6px; }
+  .root-add-row .btn-primary, .root-choose { padding: 0 9px; }
+  .root-shortcuts button { height: 29px; }
+}
+
