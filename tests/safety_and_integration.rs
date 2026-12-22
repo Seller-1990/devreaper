@@ -985,7 +985,7 @@ fn config_set_field_validates_bounds_and_embedded_skill_is_valid() {
     assert!(cfg.set_field("guard.auto_reap_mode", "invalid").is_err());
     assert!(cfg.set_field("unknown.key", "1").is_err());
 
-    let skill = devreaper::cli::EMBEDDED_SKILL_MD;
+    let skill = devreaper::cli::EMBEDDED_SKILL_MD.replace("\r\n", "\n");
     assert!(skill.starts_with("---\nname: devreaper\n"));
     assert!(skill.contains("NEVER run bare `devreaper`"));
     assert!(skill.contains("devreaper check"));

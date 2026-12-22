@@ -789,8 +789,7 @@ fn clean_with_timeout(
             Ok(Some(st)) => break Ok(st),
             Ok(None) => {
                 if start.elapsed() >= timeout {
-                    let _ = child.kill();
-                    let _ = child.wait();
+                    terminate_child_tree(&mut child);
                     break Err(if is_zh() {
                         format!(
                             "`{}` 执行超时（超过 {} 秒已自动中止，可能被文件锁或网络卡住）",
@@ -808,8 +807,7 @@ fn clean_with_timeout(
                 thread::sleep(Duration::from_millis(80));
             }
             Err(e) => {
-                let _ = child.kill();
-                let _ = child.wait();
+                terminate_child_tree(&mut child);
                 break Err(format!("等待 `{prog}` 退出失败: {e}"));
             }
         }
@@ -819,13 +817,13 @@ fn clean_with_timeout(
         slot.store(0, Ordering::Relaxed);
     }
 
+    let st = status?;
+
     let stderr = stderr_handle
         .and_then(|h| h.join().ok())
         .unwrap_or_default()
         .trim()
         .to_string();
-
-    let st = status?;
     if st.success() {
         let after = match scope.measure(&cache.path) {
             Ok(size) => size.bytes,
@@ -845,6 +843,22 @@ fn clean_with_timeout(
     } else {
         Err(format!("`{}` 失败: {stderr}", cache.clean_hint))
     }
+}
+
+/// 终止超时的缓存清理进程；Windows 上额外按进程树结束（防止 cmd/.cmd 包装器遗留子进程占用管道）
+fn terminate_child_tree(child: &mut std::process::Child) {
+    #[cfg(windows)]
+    {
+        let pid = child.id().to_string();
+        let _ = Command::new("taskkill")
+            .args(["/F", "/T", "/PID", &pid])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 /// 非阻塞探测文件锁是否正被其他进程持有（Unix: flock；Windows: 尝试写入打开检测共享冲突）

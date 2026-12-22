@@ -217,18 +217,39 @@ mod tests {
 
     #[test]
     fn path_matching_respects_boundaries() {
-        let dir = Path::new("/private/tmp/longteng19.IB7ClSw1");
+        let dir = Path::new("/tmp/longteng19.IB7ClSw1");
         assert!(path_is_inside(
             Path::new("/tmp/longteng19.IB7ClSw1/bars.parquet"),
             dir
         ));
         assert!(!path_is_inside(
-            Path::new("/private/tmp/longteng19.IB7ClSw1_other/a"),
+            Path::new("/tmp/longteng19.IB7ClSw1_other/a"),
             dir
         ));
         assert!(text_references_path(
             "python3 /tmp/longteng19.IB7ClSw1/run.py",
             dir
         ));
+        assert!(!text_references_path(
+            "python3 /tmp/longteng19.IB7ClSw1_other/run.py",
+            dir
+        ));
+
+        #[cfg(target_os = "macos")]
+        {
+            let mac_dir = Path::new("/private/tmp/longteng19.IB7ClSw1");
+            assert!(path_is_inside(
+                Path::new("/tmp/longteng19.IB7ClSw1/bars.parquet"),
+                mac_dir
+            ));
+            assert!(!path_is_inside(
+                Path::new("/private/tmp/longteng19.IB7ClSw1_other/a"),
+                mac_dir
+            ));
+            assert!(text_references_path(
+                "python3 /tmp/longteng19.IB7ClSw1/run.py",
+                mac_dir
+            ));
+        }
     }
 }

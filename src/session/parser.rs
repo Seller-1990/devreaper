@@ -443,21 +443,31 @@ fn extract_temp_path_from_token(raw: &str) -> Option<PathBuf> {
         return Some(PathBuf::from(s));
     }
 
-    if let Ok(tmpdir) = std::env::var("TMPDIR") {
-        let clean_tmpdir = tmpdir.trim_end_matches('/');
-        if !clean_tmpdir.is_empty() {
-            if let Some(rest) = s
-                .strip_prefix("$TMPDIR/")
-                .or_else(|| s.strip_prefix("${TMPDIR}/"))
-            {
+    for var in ["TMPDIR", "TEMP", "TMP"] {
+        let Ok(tmpdir) = std::env::var(var) else {
+            continue;
+        };
+        let clean_tmpdir = tmpdir.trim_end_matches(['/', '\\']);
+        if clean_tmpdir.is_empty() {
+            continue;
+        }
+        let env_prefixes = [
+            format!("${var}/"),
+            format!("${{{var}}}/"),
+            format!("${var}\\"),
+            format!("${{{var}}}\\"),
+            format!("%{var}%\\"),
+            format!("%{var}%/"),
+        ];
+        for prefix in &env_prefixes {
+            if let Some(rest) = s.strip_prefix(prefix.as_str()) {
                 return Some(PathBuf::from(clean_tmpdir).join(rest));
             }
-            if s.starts_with(clean_tmpdir)
-                && s.len() > clean_tmpdir.len()
-                && s.as_bytes()[clean_tmpdir.len()] == b'/'
-            {
-                return Some(PathBuf::from(s));
-            }
+        }
+        let cand = crate::platform::normalize_for_match(Path::new(s));
+        let root = crate::platform::normalize_for_match(Path::new(clean_tmpdir));
+        if cand != root && crate::platform::path_is_inside(&cand, &root) {
+            return Some(cand);
         }
     }
 

@@ -34,7 +34,7 @@ fn hook(home: &Path, format: &str, event: &Value) -> Value {
 }
 
 fn project(temp: &TempDir) -> (PathBuf, PathBuf, SessionStore) {
-    let home = temp.path().canonicalize().unwrap();
+    let home = devreaper::platform::normalize_for_match(&temp.path().canonicalize().unwrap());
     let cwd = home.join("repo");
     for dir in [&cwd, &home.join("tmp")] {
         fs::create_dir_all(dir).unwrap();
