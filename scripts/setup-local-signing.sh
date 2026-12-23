@@ -18,7 +18,10 @@ CERT_DIR="${DEVREAPER_SIGN_CERT_DIR:-$HOME/.config/devreaper-signing}"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 P12_PASS="devreaper-local"
 
-mkdir -p "$CERT_DIR"
+mkdir -p -m 700 "$CERT_DIR"
+chmod 700 "$CERT_DIR"
+# 私钥 / p12 含签名密钥，仅当前用户可读
+umask 077
 
 if security find-certificate -c "$IDENTITY" "$KEYCHAIN" >/dev/null 2>&1; then
     echo "==> 证书已存在：$IDENTITY（跳过创建）"
@@ -50,6 +53,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 \
     -config "$CERT_DIR/openssl.cnf"
 openssl pkcs12 -export -inkey "$CERT_DIR/devreaper.key" -in "$CERT_DIR/devreaper.crt" \
     -out "$CERT_DIR/devreaper.p12" -name "$IDENTITY" -passout "pass:$P12_PASS"
+chmod 600 "$CERT_DIR/devreaper.key" "$CERT_DIR/devreaper.p12"
 security import "$CERT_DIR/devreaper.p12" -k "$KEYCHAIN" -P "$P12_PASS" -A
 
 echo "==> 完成。证书保存在：$CERT_DIR"
