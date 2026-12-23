@@ -165,8 +165,16 @@ pub fn run_web_ui(port: u16, no_open: bool) -> Result<(), String> {
     }
 
     // This runs outside request handling. Never run the system-wide guard from the UI.
+    #[cfg(unix)]
+    let initial_ppid = unsafe { libc::getppid() };
     let mut next_task_expiry = std::time::Instant::now();
     while !term.load(Ordering::Relaxed) {
+        // 父进程（终端 shell / 桌面启动器）退出后自动停止，避免留下无人管理的孤儿服务。
+        // 由 launchd 直接拉起（ppid=1）时不启用该检查。
+        #[cfg(unix)]
+        if initial_ppid > 1 && unsafe { libc::getppid() } != initial_ppid {
+            break;
+        }
         if std::time::Instant::now() >= next_task_expiry {
             if crate::config::Config::data_dir().join("tasks").is_dir() {
                 crate::cleaner::QuarantineStore::default_store().purge_expired_tasks();

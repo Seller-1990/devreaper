@@ -218,6 +218,7 @@ fn run_event_loop(
     config: Config,
 ) -> Result<(), String> {
     let mut state = AppState::new(config);
+    let color_support = theme::detect_color_support();
     let shared_caches = Arc::new(SharedCaches::default());
     let mut workers = AsyncWorkers {
         scan_rx: Some(spawn_scan(&state, shared_caches.clone())),
@@ -261,7 +262,10 @@ fn run_event_loop(
         }
 
         terminal
-            .draw(|f| views::render_app(f, &mut state))
+            .draw(|f| {
+                views::render_app(f, &mut state);
+                theme::apply_color_fallback(f.buffer_mut(), color_support);
+            })
             .map_err(|e| format!("界面渲染失败: {e}"))?;
 
         if event::poll(Duration::from_millis(65)).map_err(|e| e.to_string())? {
