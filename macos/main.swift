@@ -157,11 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private func buildStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
-            button.image = NSImage(
-                systemSymbolName: "internaldrive",
-                accessibilityDescription: "DevReaper"
-            )
-            button.image?.isTemplate = true
+            button.image = trayImage()
             button.toolTip = "DevReaper"
         }
 
@@ -193,6 +189,83 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         menu.addItem(quitItem)
 
         statusItem.menu = menu
+    }
+
+    // MARK: - 托盘图标
+
+    /// 托盘图标与 assets/logo.svg 同源：镰刀主字形 + 琥珀胶囊点缀。
+    /// 菜单栏里渲染成单色模板图（isTemplate），自动跟随浅色/深色菜单栏，
+    /// 比直接缩彩色徽章（深色圆角底会糊成一个方块）更清楚。
+    private func trayImage() -> NSImage {
+        let side: CGFloat = 18
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { _ in
+            let glyph = AppDelegate.logoGlyphPath()
+            let pill = AppDelegate.logoPillPath()
+
+            // 按字形实际包围盒缩放居中，留 1pt 边距
+            let union = glyph.bounds.union(pill.bounds)
+            let scale = (side - 2) / max(union.width, union.height)
+            let fit = NSAffineTransform()
+            fit.translateX(
+                by: (side - union.width * scale) / 2 - union.minX * scale,
+                yBy: (side - union.height * scale) / 2 - union.minY * scale
+            )
+            fit.scale(by: scale)
+
+            let scaledGlyph = glyph.copy() as! NSBezierPath
+            scaledGlyph.transform(using: fit as AffineTransform)
+            let scaledPill = pill.copy() as! NSBezierPath
+            scaledPill.transform(using: fit as AffineTransform)
+
+            NSColor.black.setFill()
+            scaledGlyph.fill()
+
+            // 胶囊外圈挖一道缝，单色模板下也能读出 logo 里的那块亮色点缀
+            let gap = scaledPill.copy() as! NSBezierPath
+            gap.lineWidth = 10 * scale
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current?.compositingOperation = .clear
+            gap.stroke()
+            NSGraphicsContext.restoreGraphicsState()
+
+            NSColor.black.setFill()
+            scaledPill.fill()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "DevReaper"
+        return image
+    }
+
+    /// logo.svg 的镰刀主字形（viewBox 0 0 256 256，Y 轴翻转为 AppKit 坐标）
+    private static func logoGlyphPath() -> NSBezierPath {
+        func p(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: x, y: 256 - y) }
+        let path = NSBezierPath()
+        path.move(to: p(66, 184))
+        path.line(to: p(114, 136))
+        path.curve(to: p(114, 124), controlPoint1: p(118, 132), controlPoint2: p(118, 128))
+        path.line(to: p(78, 88))
+        path.curve(to: p(81, 67), controlPoint1: p(71, 81), controlPoint2: p(72, 72))
+        path.curve(to: p(198, 86), controlPoint1: p(116, 48), controlPoint2: p(168, 52))
+        path.curve(to: p(194, 93), controlPoint1: p(202, 90), controlPoint2: p(199, 95))
+        path.curve(to: p(107, 96), controlPoint1: p(164, 80), controlPoint2: p(131, 80))
+        path.line(to: p(140, 129))
+        path.curve(to: p(140, 150), controlPoint1: p(146, 135), controlPoint2: p(146, 144))
+        path.line(to: p(88, 202))
+        path.curve(to: p(71, 202), controlPoint1: p(83, 207), controlPoint2: p(76, 207))
+        path.line(to: p(65, 196))
+        path.curve(to: p(66, 184), controlPoint1: p(61, 192), controlPoint2: p(61, 188))
+        path.close()
+        return path
+    }
+
+    /// logo.svg 底部的琥珀色圆角胶囊
+    private static func logoPillPath() -> NSBezierPath {
+        NSBezierPath(
+            roundedRect: NSRect(x: 134, y: 256 - 202, width: 44, height: 20),
+            xRadius: 10,
+            yRadius: 10
+        )
     }
 
     // MARK: - 内置本地服务
