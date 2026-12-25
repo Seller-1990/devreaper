@@ -147,6 +147,8 @@ cp "$TMP_PLIST" "$APP/Contents/Info.plist"
 rm -f "$TMP_PLIST"
 
 # --- Icon (best effort; never fails the build) -----------------------------
+# Render SVG directly onto a transparent canvas and trim transparent margins so
+# no QuickLook white background ever gets baked into AppIcon.icns.
 gen_icon() {
     local src=""
     if [[ -f assets/logo.png ]]; then
@@ -160,41 +162,125 @@ gen_icon() {
 
     local work
     work="$(mktemp -d "${TMPDIR:-/tmp}/devreaper-icon.XXXXXX")" || return 1
-    local raster="$work/raster"
-    mkdir -p "$raster"
-
-    if ! qlmanage -t -s 1024 -o "$raster" "$src" >/dev/null 2>&1; then
-        echo "warning: qlmanage failed to rasterize $src; skipping icon." >&2
-        rm -rf "$work"; return 1
-    fi
-    local base
-    base="$(ls "$raster"/*.png 2>/dev/null | head -n 1)"
-    if [[ -z "$base" || ! -f "$base" ]]; then
-        echo "warning: no PNG produced from $src; skipping icon." >&2
-        rm -rf "$work"; return 1
-    fi
-
     local iconset="$work/AppIcon.iconset"
     mkdir -p "$iconset"
-    local spec
-    for spec in \
-        "16  icon_16x16.png" \
-        "32  icon_16x16@2x.png" \
-        "32  icon_32x32.png" \
-        "64  icon_32x32@2x.png" \
-        "128 icon_128x128.png" \
-        "256 icon_128x128@2x.png" \
-        "256 icon_256x256.png" \
-        "512 icon_256x256@2x.png" \
-        "512 icon_512x512.png" \
-        "1024 icon_512x512@2x.png"; do
-        local size="${spec%% *}"
-        local name="${spec##* }"
-        if ! sips -z "$size" "$size" "$base" --out "$iconset/$name" >/dev/null 2>&1; then
-            echo "warning: sips failed for $name; skipping icon." >&2
-            rm -rf "$work"; return 1
-        fi
-    done
+
+    cat > "$work/render.swift" <<'SWIFT'
+import Cocoa
+
+let args = CommandLine.arguments
+let src = args[1]
+let iconset = args[2]
+let size: CGFloat = 1024
+
+guard let image = NSImage(contentsOfFile: src),
+      let rep = NSBitmapImageRep(
+          bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size),
+          bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 32
+      ) else {
+    fputs("error: cannot rasterize icon source\n", stderr)
+    exit(1)
+}
+rep.size = NSSize(width: size, height: size)
+NSGraphicsContext.saveGraphicsState()
+guard let ctx = NSGraphicsContext(bitmapImageRep: rep) else { exit(1) }
+NSGraphicsContext.current = ctx
+ctx.imageInterpolation = .high
+NSColor.clear.set()
+NSRect(x: 0, y: 0, width: size, height: size).fill(using: .copy)
+image.draw(in: NSRect(x: 0, y: 0, width: size, height: size), from: .zero, operation: .sourceOver, fraction: 1.0)
+NSGraphicsContext.restoreGraphicsState()
+
+let bpr = rep.bytesPerRow
+let bytes = rep.bitmapData!
+var minX = Int(size), minY = Int(size), maxX = -1, maxY = -1
+for y in 0..<Int(size) {
+    for x in 0..<Int(size) {
+        if bytes[y * bpr + x * 4 + 3] > 8 {
+            minX = min(minX, x); maxX = max(maxX, x)
+            minY = min(minY, y); maxY = max(maxY, y)
+        }
+    }
+}
+// Trim transparent borders to a centered square, then fit on a 1024px transparent canvas.
+let span = max(1, max(maxX - minX + 1, maxY - minY + 1))
+let cx = (minX + maxX + 1) / 2
+let cy = (minY + maxY + 1) / 2
+let sx = max(0, min(Int(size) - span, cx - span / 2))
+let sy = max(0, min(Int(size) - span, cy - span / 2))
+
+guard let canvas = NSBitmapImageRep(
+    bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size),
+    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 32
+) else { exit(1) }
+canvas.size = NSSize(width: size, height: size)
+NSGraphicsContext.saveGraphicsState()
+guard let cctx = NSGraphicsContext(bitmapImageRep: canvas) else { exit(1) }
+NSGraphicsContext.current = cctx
+cctx.imageInterpolation = .high
+NSColor.clear.set()
+NSRect(x: 0, y: 0, width: size, height: size).fill(using: .copy)
+if let cg = rep.cgImage {
+    // cgImage origin is top-left while bitmap rep scanlines below were indexed top-down
+    // (CGContext bitmap rep stores top row first in NSBitmapImageRep when flipped is false).
+    let topY = Int(size) - 1 - maxY
+    let crop = CGRect(x: sx, y: topY, width: span, height: span).intersection(CGRect(x: 0, y: 0, width: Int(size), height: Int(size)))
+    if !crop.isNull, let sub = cg.cropping(to: crop) {
+        let subImg = NSImage(cgImage: sub, size: NSSize(width: span, height: span))
+        subImg.draw(in: NSRect(x: 0, y: 0, width: size, height: size), from: .zero, operation: .copy, fraction: 1.0)
+    }
+}
+NSGraphicsContext.restoreGraphicsState()
+
+let specs: [(Int, String)] = [
+    (16, "icon_16x16.png"), (32, "icon_16x16@2x.png"),
+    (32, "icon_32x32.png"), (64, "icon_32x32@2x.png"),
+    (128, "icon_128x128.png"), (256, "icon_128x128@2x.png"),
+    (256, "icon_256x256.png"), (512, "icon_256x256@2x.png"),
+    (512, "icon_512x512.png"), (1024, "icon_512x512@2x.png"),
+]
+let fullRep = canvas
+for (px, name) in specs {
+    guard let out = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px,
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+        colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 32
+    ) else { exit(1) }
+    out.size = NSSize(width: px, height: px)
+    NSGraphicsContext.saveGraphicsState()
+    guard let octx = NSGraphicsContext(bitmapImageRep: out) else { exit(1) }
+    NSGraphicsContext.current = octx
+    octx.imageInterpolation = .high
+    fullRep.draw(in: NSRect(x: 0, y: 0, width: px, height: px), from: .zero, operation: .copy, fraction: 1.0, respectFlipped: false, hints: nil)
+    NSGraphicsContext.restoreGraphicsState()
+    guard let data = out.representation(using: .png, properties: [:]) else { exit(1) }
+    do {
+        try data.write(to: URL(fileURLWithPath: "\(iconset)/\(name)"))
+    } catch {
+        fputs("error: failed writing \(name): \(error)\n", stderr)
+        exit(1)
+    }
+}
+SWIFT
+
+    if ! xcrun --find swift >/dev/null 2>&1; then
+        echo "warning: swift not found; skipping icon generation." >&2
+        rm -rf "$work"; return 1
+    fi
+    if ! xcrun swift "$work/render.swift" "$src" "$iconset" >/dev/null 2>&1; then
+        echo "warning: Swift icon rasterization failed; skipping icon." >&2
+        rm -rf "$work"; return 1
+    fi
+
+    # iconutil requires an embedded ICC profile on 1024px PNGs; NSBitmapImageRep omits it.
+    local srgb_icc="/System/Library/ColorSync/Profiles/sRGB Profile.icc"
+    if [[ -f "$srgb_icc" ]]; then
+        for png in "$iconset"/*.png; do
+            sips -m "$srgb_icc" "$png" --out "$png" >/dev/null 2>&1 || true
+        done
+    fi
 
     if ! iconutil -c icns "$iconset" -o "$APP/Contents/Resources/AppIcon.icns" >/dev/null 2>&1; then
         echo "warning: iconutil failed; skipping icon." >&2

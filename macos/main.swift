@@ -283,7 +283,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
         let process = Process()
         process.executableURL = binary
-        process.arguments = ["ui", "--no-open"]
+        process.arguments = ["ui", "--no-open", "--dedicated"]
         process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
 
         // Finder / launchd 启动时 PATH 很精简；补上常见用户目录，保证控制台里
@@ -320,13 +320,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                     self.consume(rest)
                 }
                 if self.quitting { return }
-                if self.consoleURL != nil && proc.terminationStatus == 0 {
-                    // 复用了已在运行的实例，本进程正常退出。
-                    return
-                }
                 if self.consoleURL == nil {
                     let hint = self.errorHint()
                     self.fail("启动失败（退出码 \(proc.terminationStatus)）" + hint)
+                } else {
+                    self.fail("本机控制台服务已退出（退出码 \(proc.terminationStatus)）")
                 }
             }
         }
@@ -335,6 +333,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             try process.run()
         } catch {
             fail("无法启动控制台：\(error.localizedDescription)")
+            return
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self, weak process] in
+            guard let self, let process, process.isRunning, self.consoleURL == nil, !self.quitting else { return }
+            self.stopServer()
+            self.fail("启动超时：10 秒内未获取到控制台地址。" + self.errorHint())
         }
     }
 
@@ -345,8 +350,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
         guard let process = task, process.isRunning else { return }
         process.terminate()
-        for _ in 0..<20 where process.isRunning {
-            usleep(50_000) // 约 1 秒
+        for _ in 0..<60 where process.isRunning {
+            usleep(50_000) // 最多等 3 秒
         }
         if process.isRunning {
             kill(process.processIdentifier, SIGKILL)
@@ -392,7 +397,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let separators: Set<Character> = [" ", "\t", "\r", "\n"]
         for token in line.split(whereSeparator: { separators.contains($0) }) {
             let text = String(token)
-            if text.hasPrefix("http://127.0.0.1") {
+            if text.hasPrefix("http://127.0.0.1:") {
                 return URL(string: text)
             }
         }

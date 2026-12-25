@@ -47,6 +47,7 @@ bash scripts/build-macos-app.sh --binary /path/to/devreaper
 ## 用法
 
 - 双击 `DevReaper.app`：打开主窗口，窗口内直接显示控制台；同时菜单栏出现磁盘图标。
+  内置服务以 `--dedicated` 独立启动，与终端里已运行的 `devreaper ui` 互不抢占或复用。
 - 点击窗口关闭按钮：窗口隐藏，App 继续在菜单栏驻留，本地服务不中断。
 - 点击菜单栏图标：
   - **显示主窗口**：重新打开控制台窗口。
