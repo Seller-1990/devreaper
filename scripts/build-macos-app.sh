@@ -222,16 +222,13 @@ NSGraphicsContext.current = cctx
 cctx.imageInterpolation = .high
 NSColor.clear.set()
 NSRect(x: 0, y: 0, width: size, height: size).fill(using: .copy)
-if let cg = rep.cgImage {
-    // cgImage origin is top-left while bitmap rep scanlines below were indexed top-down
-    // (CGContext bitmap rep stores top row first in NSBitmapImageRep when flipped is false).
-    let topY = Int(size) - 1 - maxY
-    let crop = CGRect(x: sx, y: topY, width: span, height: span).intersection(CGRect(x: 0, y: 0, width: Int(size), height: Int(size)))
-    if !crop.isNull, let sub = cg.cropping(to: crop) {
-        let subImg = NSImage(cgImage: sub, size: NSSize(width: span, height: span))
-        subImg.draw(in: NSRect(x: 0, y: 0, width: size, height: size), from: .zero, operation: .copy, fraction: 1.0)
-    }
-}
+guard let cg = rep.cgImage else { exit(1) }
+// cgImage origin is top-left while bitmap scanlines above were indexed top-down.
+let topY = Int(size) - 1 - maxY
+let crop = CGRect(x: sx, y: topY, width: span, height: span).intersection(CGRect(x: 0, y: 0, width: Int(size), height: Int(size)))
+guard !crop.isNull, let sub = cg.cropping(to: crop) else { exit(1) }
+let subImg = NSImage(cgImage: sub, size: NSSize(width: span, height: span))
+subImg.draw(in: NSRect(x: 0, y: 0, width: size, height: size), from: .zero, operation: .copy, fraction: 1.0)
 NSGraphicsContext.restoreGraphicsState()
 
 let specs: [(Int, String)] = [
@@ -276,11 +273,16 @@ SWIFT
 
     # iconutil requires an embedded ICC profile on 1024px PNGs; NSBitmapImageRep omits it.
     local srgb_icc="/System/Library/ColorSync/Profiles/sRGB Profile.icc"
-    if [[ -f "$srgb_icc" ]]; then
-        for png in "$iconset"/*.png; do
-            sips -m "$srgb_icc" "$png" --out "$png" >/dev/null 2>&1 || true
-        done
+    if [[ ! -f "$srgb_icc" ]]; then
+        echo "warning: sRGB ICC profile missing at $srgb_icc; skipping icon." >&2
+        rm -rf "$work"; return 1
     fi
+    for png in "$iconset"/*.png; do
+        if ! sips -m "$srgb_icc" "$png" --out "$png" >/dev/null 2>&1; then
+            echo "warning: failed embedding sRGB profile into $(basename "$png")." >&2
+            rm -rf "$work"; return 1
+        fi
+    done
 
     if ! iconutil -c icns "$iconset" -o "$APP/Contents/Resources/AppIcon.icns" >/dev/null 2>&1; then
         echo "warning: iconutil failed; skipping icon." >&2
